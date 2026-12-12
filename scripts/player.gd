@@ -813,7 +813,7 @@ func server_respawn(pos: Vector3, yaw: float) -> void:
 	health = MAX_HEALTH
 	alive = true
 	_server_init_combat()
-	rpc("cl_respawn", pos, yaw)
+	rpc("cl_respawn", pos, yaw, primary_id, secondary_id)
 
 
 # ------------------------------------------------------------------
@@ -950,7 +950,11 @@ func cl_die(killer_name: String) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func cl_respawn(pos: Vector3, yaw: float) -> void:
+func cl_respawn(pos: Vector3, yaw: float, p_primary: String = "", p_secondary: String = "") -> void:
+	if p_primary != "":
+		primary_id = p_primary
+	if p_secondary != "":
+		secondary_id = p_secondary
 	health = MAX_HEALTH
 	alive = true
 	tag_mult = 1.0
@@ -967,6 +971,7 @@ func cl_respawn(pos: Vector3, yaw: float) -> void:
 		camera.make_current()  # reclaim from a spectate camera
 		health_changed.emit(health, armor)
 		weapons.on_respawn()
+		weapons.set_loadout(primary_id, secondary_id)
 		respawned_local.emit()
 	else:
 		body_visual.visible = true

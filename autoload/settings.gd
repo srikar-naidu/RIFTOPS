@@ -22,6 +22,8 @@ var touch_mode: int = TouchMode.AUTO
 var touch_tap_fire: bool = false
 ## 3D resolution scale (0.7-1.0), applied to the root viewport.
 var resolution_scale: float = 1.0
+## Touch HUD layout in normalized viewport coordinates, keyed by control ID.
+var touch_layout: Dictionary = {}
 
 var player_name: String = ""
 var loadout_primary: String = "vandal"
@@ -106,6 +108,7 @@ func save_settings() -> void:
 	cfg.set_value("input", "ads_toggle_mode", ads_toggle_mode)
 	cfg.set_value("input", "touch_mode", touch_mode)
 	cfg.set_value("input", "touch_tap_fire", touch_tap_fire)
+	cfg.set_value("input", "touch_layout", touch_layout)
 	cfg.set_value("graphics", "resolution_scale", resolution_scale)
 	cfg.set_value("player", "name", player_name)
 	cfg.set_value("player", "loadout_primary", loadout_primary)
@@ -124,6 +127,7 @@ func load_settings() -> void:
 	ads_toggle_mode = cfg.get_value("input", "ads_toggle_mode", ads_toggle_mode)
 	touch_mode = cfg.get_value("input", "touch_mode", touch_mode)
 	touch_tap_fire = cfg.get_value("input", "touch_tap_fire", touch_tap_fire)
+	touch_layout = cfg.get_value("input", "touch_layout", touch_layout)
 	resolution_scale = cfg.get_value("graphics", "resolution_scale", resolution_scale)
 	player_name = cfg.get_value("player", "name", player_name)
 	loadout_primary = cfg.get_value("player", "loadout_primary", loadout_primary)

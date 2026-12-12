@@ -121,6 +121,10 @@ func set_my_loadout(primary: String, secondary: String) -> void:
 		rpc_id(1, "srv_set_loadout", primary, secondary)
 
 
+func primary_options() -> Array[StringName]:
+	return WeaponDB.PRIMARIES.duplicate()
+
+
 func set_my_agent(agent: String) -> void:
 	if multiplayer.is_server():
 		srv_set_agent(agent)

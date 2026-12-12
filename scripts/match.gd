@@ -177,6 +177,11 @@ func _on_player_died(pid: int) -> void:
 			return
 		var node: Player = players_root.get_node_or_null(str(pid)) as Player
 		if node != null:
+			# The player may have selected a new primary while waiting to respawn.
+			var info: Dictionary = Net.players.get(pid, {})
+			var selected := String(info.get("primary", node.primary_id))
+			if WeaponDB.is_valid_primary(selected):
+				node.primary_id = selected
 			var tr := pick_spawn(node.team)
 			node.server_respawn(tr.origin, tr.basis.get_euler().y))
 

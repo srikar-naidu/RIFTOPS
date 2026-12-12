@@ -10,6 +10,8 @@ const ADS_POS := Vector3(0.0, -0.175, -0.32)
 var _model_root: Node3D = null
 var _muzzle: Node3D = null
 var _flash: MeshInstance3D = null
+var _flash_core: MeshInstance3D = null
+var _muzzle_light: OmniLight3D = null
 var _kick_pos := 0.0
 var _kick_rot := 0.0
 var _bob_t := 0.0
@@ -53,6 +55,22 @@ func show_weapon(d: WeaponData) -> void:
 	_flash.position = _muzzle.position
 	_flash.visible = false
 	_model_root.add_child(_flash)
+	_flash_core = MeshInstance3D.new()
+	var core := SphereMesh.new()
+	core.radius = 0.055
+	core.height = 0.11
+	core.material = Fx.unshaded_mat(Color(1.0, 0.48, 0.12))
+	_flash_core.mesh = core
+	_flash_core.position = _muzzle.position
+	_flash_core.visible = false
+	_model_root.add_child(_flash_core)
+	_muzzle_light = OmniLight3D.new()
+	_muzzle_light.light_color = Color(1.0, 0.58, 0.24)
+	_muzzle_light.light_energy = 0.0
+	_muzzle_light.omni_range = 3.2
+	_muzzle_light.shadow_enabled = false
+	_muzzle_light.position = _muzzle.position
+	_model_root.add_child(_muzzle_light)
 	_kick_pos = 0.0
 	_kick_rot = 0.0
 	# equip dip
@@ -182,9 +200,18 @@ func flash() -> void:
 		return
 	_flash.visible = true
 	_flash.rotation.z = randf() * TAU
-	get_tree().create_timer(0.045).timeout.connect(func() -> void:
+	if _flash_core != null:
+		_flash_core.visible = true
+		_flash_core.scale = Vector3.ONE * randf_range(0.8, 1.25)
+	if _muzzle_light != null:
+		_muzzle_light.light_energy = 1.7
+	get_tree().create_timer(0.065).timeout.connect(func() -> void:
 		if is_instance_valid(_flash):
-			_flash.visible = false)
+			_flash.visible = false
+		if is_instance_valid(_flash_core):
+			_flash_core.visible = false
+		if is_instance_valid(_muzzle_light):
+			_muzzle_light.light_energy = 0.0)
 
 
 func play_reload(duration: float) -> void:

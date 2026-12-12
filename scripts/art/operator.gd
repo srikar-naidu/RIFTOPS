@@ -7,6 +7,7 @@ var clock := 0.0
 var player: Node3D
 var rest_rotations: Dictionary = {}
 var gun: Node3D
+var gear_root: Node3D
 
 func _ready() -> void:
 	model = preload("res://assets/characters/modular/Punk.glb").instantiate()
@@ -40,7 +41,58 @@ func _ready() -> void:
 	add_child(gun)
 	gun.scale = Vector3.ONE*.8
 	gun.visible = player != null
+	_build_signature_gear()
 	_pose(0)
+
+
+func _gear_material(color: Color, emission := false) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = 0.35
+	material.roughness = 0.32
+	if emission:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = 3.0
+	return material
+
+
+func _gear_box(pos: Vector3, dimensions: Vector3, color: Color, bevel := 0.0) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	mesh.material = _gear_material(color)
+	mesh_instance.mesh = mesh
+	mesh_instance.position = pos
+	gear_root.add_child(mesh_instance)
+	return mesh_instance
+
+
+func _build_signature_gear() -> void:
+	# Original VOLT silhouette: asymmetric shoulder armor, chest power core and
+	# utility belt. These are presentation-only and never affect hitboxes.
+	gear_root = Node3D.new()
+	gear_root.name = "VOLTSignatureGear"
+	add_child(gear_root)
+	_gear_box(Vector3(-0.29, 1.38, 0.0), Vector3(0.18, 0.11, 0.24), Color("f08b32"))
+	_gear_box(Vector3(0.29, 1.36, 0.01), Vector3(0.16, 0.10, 0.22), Color("167f9a"))
+	var core := MeshInstance3D.new()
+	var core_mesh := SphereMesh.new()
+	core_mesh.radius = 0.075
+	core_mesh.height = 0.15
+	core_mesh.material = _gear_material(Color("48f4df"), true)
+	core.mesh = core_mesh
+	core.position = Vector3(0.0, 1.2, -0.19)
+	gear_root.add_child(core)
+	var ring := MeshInstance3D.new()
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.09
+	ring_mesh.outer_radius = 0.115
+	ring_mesh.material = _gear_material(Color("f5c34a"), true)
+	ring.mesh = ring_mesh
+	ring.position = core.position
+	ring.rotation.x = PI * 0.5
+	gear_root.add_child(ring)
 
 func _point_bone(bone_name: String, child_name: String, direction: Vector3) -> void:
 	var index := rig.find_bone(bone_name)

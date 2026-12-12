@@ -10,9 +10,12 @@ const ALL: Dictionary = {
 	&"phantom": preload("res://weapons/phantom.tres"),
 	&"vandal": preload("res://weapons/vandal.tres"),
 	&"operator": preload("res://weapons/operator.tres"),
+	&"stinger": preload("res://weapons/stinger.tres"),
+	&"bulldog": preload("res://weapons/bulldog.tres"),
+	&"marshal": preload("res://weapons/marshal.tres"),
 }
 
-const PRIMARIES: Array[StringName] = [&"spectre", &"phantom", &"vandal", &"operator"]
+const PRIMARIES: Array[StringName] = [&"spectre", &"stinger", &"bulldog", &"phantom", &"vandal", &"marshal", &"operator"]
 const SECONDARIES: Array[StringName] = [&"classic", &"sheriff"]
 
 

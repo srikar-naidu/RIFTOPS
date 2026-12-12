@@ -46,6 +46,10 @@ var _tap_fire_release_ms := 0
 var _font: Font = null
 var _was_modal := false
 var _laid_out_size := Vector2.ZERO
+var _editing := false
+var _drag_button: Dictionary = {}
+var _drag_mouse := false
+var _edit_panel: PanelContainer
 
 
 func _ready() -> void:
@@ -82,6 +86,7 @@ func _mk_btn(id: String, label: String, r: float, kind: String, action := "", fo
 		"visible": true, "pressed_by": -1, "pips_max": 0, "pips": 0,
 		"active": false,
 	}
+	b["default_r"] = r
 	_buttons.append(b)
 	_by_id[id] = b
 
@@ -125,6 +130,100 @@ func _layout() -> void:
 	_by_id.weapon.pos = Vector2(w - r - 425, h - b - 70)
 	for slot in 3:
 		_by_id["ability%d" % slot].pos = Vector2(w * 0.5 - 80 + slot * 95, h - b - 56)
+	# Persisted normalized coordinates survive aspect ratio and resolution changes.
+	for id: String in _by_id:
+		var saved: Variant = Settings.touch_layout.get(id, null)
+		if saved is Dictionary:
+			var btn: Dictionary = _by_id[id]
+			btn.pos = Vector2(float(saved.get("x", btn.pos.x / maxf(w, 1.0))) * w,
+				float(saved.get("y", btn.pos.y / maxf(h, 1.0))) * h)
+			btn.r = clampf(float(saved.get("r", btn.r)), 24.0, 84.0)
+	if _edit_panel != null and _edit_panel.visible:
+		_edit_panel.position = Vector2(size.x * 0.5 - 175, size.y * 0.5 - 85)
+
+
+func open_layout_editor() -> void:
+	_editing = true
+	_release_all()
+	set_process_unhandled_input(true)
+	visible = true
+	if _edit_panel == null:
+		_build_layout_editor()
+	_edit_panel.visible = true
+	_edit_panel.position = Vector2(size.x * 0.5 - 175, size.y * 0.5 - 85)
+	queue_redraw()
+
+
+func close_layout_editor(save: bool) -> void:
+	if not _editing:
+		return
+	if save:
+		var layout := {}
+		for id: String in _by_id:
+			var btn: Dictionary = _by_id[id]
+			layout[id] = {"x": btn.pos.x / maxf(size.x, 1.0), "y": btn.pos.y / maxf(size.y, 1.0), "r": btn.r}
+		Settings.touch_layout = layout
+		Settings.save_settings()
+	_editing = false
+	_edit_panel.visible = false
+	queue_redraw()
+
+
+func _build_layout_editor() -> void:
+	_edit_panel = PanelContainer.new()
+	_edit_panel.custom_minimum_size = Vector2(350, 170)
+	_edit_panel.z_index = 20
+	_edit_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var col := VBoxContainer.new()
+	_edit_panel.add_child(col)
+	var title := Label.new()
+	title.text = "CUSTOM TOUCH LAYOUT"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(title)
+	var hint := Label.new()
+	hint.text = "Drag controls to move • select one, then resize"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(hint)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(row)
+	var smaller := Button.new()
+	smaller.text = "− SIZE"
+	smaller.pressed.connect(_resize_selected.bind(-6.0))
+	row.add_child(smaller)
+	var larger := Button.new()
+	larger.text = "+ SIZE"
+	larger.pressed.connect(_resize_selected.bind(6.0))
+	row.add_child(larger)
+	var reset := Button.new()
+	reset.text = "RESET"
+	reset.pressed.connect(_reset_layout)
+	row.add_child(reset)
+	var done := Button.new()
+	done.text = "SAVE LAYOUT"
+	done.pressed.connect(close_layout_editor.bind(true))
+	col.add_child(done)
+	var cancel := Button.new()
+	cancel.text = "CANCEL"
+	cancel.pressed.connect(close_layout_editor.bind(false))
+	col.add_child(cancel)
+	add_child(_edit_panel)
+	_edit_panel.visible = false
+
+
+func _resize_selected(amount: float) -> void:
+	if _drag_button.is_empty():
+		return
+	_drag_button.r = clampf(float(_drag_button.r) + amount, 24.0, 84.0)
+	queue_redraw()
+
+
+func _reset_layout() -> void:
+	Settings.touch_layout = {}
+	for btn: Dictionary in _buttons:
+		btn.r = float(btn.get("default_r", btn.r))
+	_layout()
+	queue_redraw()
 
 
 ## Safe-area (notch) insets in logical pixels; mobile only.
@@ -255,6 +354,22 @@ func _interact_context(p: Player) -> String:
 # ------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
+	if _editing:
+		if event is InputEventScreenTouch:
+			var edit_touch := event as InputEventScreenTouch
+			if edit_touch.pressed:
+				if _edit_panel == null or not _edit_panel.get_global_rect().has_point(edit_touch.position):
+					_begin_edit_drag(edit_touch.index, edit_touch.position, false)
+			else:
+				_touches.erase(edit_touch.index)
+				if _touches.is_empty():
+					_drag_button = {}
+			get_viewport().set_input_as_handled()
+		elif event is InputEventScreenDrag:
+			var edit_drag := event as InputEventScreenDrag
+			_move_edit_drag(edit_drag.index, edit_drag.position)
+			get_viewport().set_input_as_handled()
+		return
 	if not _active() or _modal_open():
 		return
 	if event is InputEventScreenTouch:
@@ -310,6 +425,47 @@ func _route_drag(idx: int, pos: Vector2, rel: Vector2) -> void:
 				_apply_aim(rel)
 		"button":
 			pass  # buttons stay held even if the finger slides off
+		"layout":
+			entry.btn.pos = _clamp_edit_pos(pos)
+			queue_redraw()
+
+
+func _begin_edit_drag(idx: int, pos: Vector2, mouse: bool) -> void:
+	if _edit_panel != null and _edit_panel.get_global_rect().has_point(pos):
+		return
+	for i in range(_buttons.size() - 1, -1, -1):
+		var btn: Dictionary = _buttons[i]
+		if pos.distance_to(btn.pos) <= float(btn.r) * HIT_SLOP:
+			_drag_button = btn
+			_drag_mouse = mouse
+			_touches[idx] = {"kind": "layout", "btn": btn}
+			return
+
+
+func _move_edit_drag(idx: int, pos: Vector2) -> void:
+	if _touches.has(idx) and String(_touches[idx].kind) == "layout":
+		_touches[idx].btn.pos = _clamp_edit_pos(pos)
+		queue_redraw()
+
+
+func _clamp_edit_pos(pos: Vector2) -> Vector2:
+	return Vector2(clampf(pos.x, 30.0, size.x - 30.0), clampf(pos.y, 30.0, size.y - 30.0))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _editing:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_begin_edit_drag(-100, event.position, true)
+		else:
+			_touches.erase(-100)
+			if _touches.is_empty():
+				_drag_button = {}
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and _touches.has(-100):
+		_move_edit_drag(-100, event.position)
+		get_viewport().set_input_as_handled()
 
 
 func _route_release(idx: int) -> void:
@@ -426,6 +582,12 @@ func reset_scoreboard_toggle() -> void:
 # ------------------------------------------------------------------
 
 func _draw() -> void:
+	if _editing:
+		for btn: Dictionary in _buttons:
+			_draw_button(btn)
+			if btn == _drag_button:
+				draw_arc(btn.pos, float(btn.r) + 5.0, 0, TAU, 48, COL_RING_ACTIVE, 3.0, true)
+		return
 	if not _active() or _modal_open():
 		return
 	var p := _player()

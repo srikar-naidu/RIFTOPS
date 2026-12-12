@@ -23,6 +23,7 @@ var _feed_box: VBoxContainer
 var _death_overlay: Control
 var _death_title: Label
 var _death_sub: Label
+var _death_weapons: GridContainer
 var _damage_flash: ColorRect
 var _flash_rect: ColorRect
 var _end_panel: PanelContainer
@@ -300,7 +301,28 @@ func _build_death_overlay() -> Control:
 	_death_sub = _mk_label(22)
 	_death_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_death_sub)
+	_death_weapons = GridContainer.new()
+	_death_weapons.columns = 3
+	_death_weapons.add_theme_constant_override("h_separation", 6)
+	_death_weapons.add_theme_constant_override("v_separation", 6)
+	box.add_child(_death_weapons)
+	for id: StringName in WeaponDB.PRIMARIES:
+		var weapon := WeaponDB.get_weapon(id)
+		var button := Button.new()
+		button.text = weapon.display_name
+		button.custom_minimum_size = Vector2(112, 42)
+		button.pressed.connect(_select_respawn_weapon.bind(String(id)))
+		_death_weapons.add_child(button)
 	return overlay
+
+
+func _select_respawn_weapon(id: String) -> void:
+	if not WeaponDB.is_valid_primary(id):
+		return
+	Settings.loadout_primary = id
+	Settings.save_settings()
+	Net.set_my_loadout(id, Settings.loadout_secondary)
+	_death_sub.text = "Next spawn: %s" % WeaponDB.get_weapon(StringName(id)).display_name
 
 
 func _build_end_panel() -> PanelContainer:
@@ -337,6 +359,14 @@ func _build_pause_panel() -> Control:
 	resume.custom_minimum_size = Vector2(0, 48)
 	resume.pressed.connect(toggle_pause)
 	box.add_child(resume)
+	var layout := Button.new()
+	layout.text = "Customize Touch Layout"
+	layout.custom_minimum_size = Vector2(0, 48)
+	layout.visible = Settings.touch_enabled()
+	layout.pressed.connect(func() -> void:
+		_pause_panel.visible = false
+		_touch.open_layout_editor())
+	box.add_child(layout)
 	var leave := Button.new()
 	leave.text = "Leave Match"
 	leave.custom_minimum_size = Vector2(0, 48)
@@ -361,7 +391,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## True while a UI that should block gameplay input is up (mirrors what
 ## mouse capture gates on desktop; the touch layer polls this).
 func modal_ui_open() -> bool:
-	return _buy_menu.visible or _pause_panel.visible or _smoke_overlay.visible or _end_panel.visible
+	return _buy_menu.visible or _pause_panel.visible or _smoke_overlay.visible or _end_panel.visible or (_touch != null and _touch._editing)
 
 
 func toggle_pause() -> void:

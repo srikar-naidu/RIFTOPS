@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stinger"
+display_name = "Stinger"
+category = "SMG"
+slot = 0
+fire_mode = 1
+fire_rate = 18.0
+mag_size = 20
+reserve_ammo = 80
+reload_time = 2.0
+equip_time = 0.65
+max_range = 100.0
+damage_bands = Array[Vector4]([Vector4(15, 67, 27, 23), Vector4(30, 55, 23, 19), Vector4(50, 45, 19, 16)])
+first_shot_spread = 0.35
+crouch_spread_mult = 0.8
+max_spread = 2.8
+spread_crouch_move = 0.3
+spread_walk = 1.0
+spread_run = 2.0
+spread_air = 6.0
+spray_pattern = Array[Vector2]([Vector2(0, 0), Vector2(-0.04, 0.35), Vector2(0.08, 0.75), Vector2(-0.1, 1.2), Vector2(0.14, 1.65)])
+spray_random_spread = 1.5
+spray_growth_per_shot = 0.07
+recovery_time = 0.3
+recoil_kick_deg = 0.24
+ads_zoom = 1.15
+ads_spread_mult = 0.8
+ads_fire_rate_mult = 0.92
+move_speed_mult = 0.92
+viewmodel_path = "res://assets/weapons/SMG.gltf"
+viewmodel_tint = Color(0.15, 0.42, 0.5, 1)
+fire_sound_path = "res://assets/audio/guns/gun_smg.wav"

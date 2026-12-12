@@ -9,7 +9,8 @@ var player: Player = null
 var wm: WeaponManager = null
 
 var _crosshair: Crosshair
-var _scope_overlay: ScopeOverlay
+const SCOPE_OVERLAY = preload("res://scripts/ui/scope_overlay.gd")
+var _scope_overlay: Control
 var _hp_label: Label
 var _armor_label: Label
 var _hp_bar: ProgressBar
@@ -91,7 +92,7 @@ func _ready() -> void:
 	_crosshair = Crosshair.new()
 	_crosshair.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_crosshair)
-	_scope_overlay = ScopeOverlay.new()
+	_scope_overlay = SCOPE_OVERLAY.new()
 	add_child(_scope_overlay)
 
 	var bottom_left := VBoxContainer.new()

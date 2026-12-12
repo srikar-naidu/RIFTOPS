@@ -25,7 +25,7 @@ func _draw() -> void:
 	for footprint: Rect2 in arena.footprints:
 		draw_rect(Rect2(Vector2(90,90)+footprint.position*2.4,footprint.size*2.4),Color("b8c5bd"))
 	draw_rect(Rect2(5,5,170,170),Color("899a93"),false,1)
-	draw_string(ThemeDB.fallback_font,Vector2(12,194),"TESTSITE-07  /  N ↑",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("e1ed53"))
+	draw_string(ThemeDB.fallback_font,Vector2(12,194),"NEON BASTION  /  N ↑",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("e1ed53"))
 	var player: Node3D = GameState.local_player
 	if is_instance_valid(player):
 		var pos := point(player.global_position)

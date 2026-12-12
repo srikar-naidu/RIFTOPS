@@ -32,6 +32,7 @@ func block(pos: Vector3, dimensions: Vector3, mat: Material, collision := true, 
 
 func _ready() -> void:
 	add_to_group("arena_map")
+	_build_bastion_shell()
 	block(Vector3(0,-.25,0),Vector3(180,.5,180),grass)
 	block(Vector3(0,.01,0),Vector3(10,.08,66),asphalt)
 	for x in [-6.0,6.0]:
@@ -104,6 +105,27 @@ func _ready() -> void:
 	sun.directional_shadow_max_distance = 65
 	add_child(sun)
 	P.merge_static(self)
+
+
+func _build_bastion_shell() -> void:
+	# NEON BASTION is an enclosed combat facility. The shell removes the
+	# unfinished horizon and gives every route a readable architectural frame.
+	var wall := textured("PaintedPlaster017", "26333d", .22)
+	var trim_shell := P.material("526d78", .55, .15)
+	var roof_shell := P.material("111b25", .7)
+	for x in [-36.0, 36.0]:
+		block(Vector3(x, 7.0, 0), Vector3(0.8, 14.0, 76.0), wall)
+		for z in range(-32, 33, 8):
+			block(Vector3(x * 0.985, 9.5, z), Vector3(0.15, 0.08, 5.0), trim_shell, false)
+	for z in [-38.0, 38.0]:
+		block(Vector3(0, 7.0, z), Vector3(72.0, 14.0, 0.8), wall)
+	block(Vector3(0, 14.2, 0), Vector3(72.0, 0.6, 78.0), roof_shell)
+	# Repeating ceiling light strips make the enclosure feel intentional.
+	for x in range(-30, 31, 10):
+		block(Vector3(x, 13.75, 0), Vector3(0.22, 0.08, 62.0), trim_shell, false)
+		for z in range(-28, 29, 14):
+			var panel := block(Vector3(x, 13.68, z), Vector3(2.8, 0.06, 5.2), P.material("b8eff0", 0.0, true), false)
+			panel.get_surface_override_material(0).emission_energy_multiplier = 1.8
 
 func house(center: Vector3, paint: Material, mirror: bool) -> void:
 	footprints.append(Rect2(Vector2(center.x-5,center.z-6),Vector2(10,12)))

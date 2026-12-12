@@ -115,7 +115,7 @@ func _add_team_section(team: int, score: int) -> void:
 		_rows_box.add_child(row)
 
 func _ffa_rows() -> void:
-	_rows_box.add_child(_mk_label("FREE FOR ALL / TESTSITE-07", 28, Color("e1ed53")))
+	_rows_box.add_child(_mk_label("FREE FOR ALL / NEON BASTION", 28, Color("e1ed53")))
 	_rows_box.add_child(_mk_label("PLAYER                              KILLS     DEATHS     K/D", 18))
 	var ids: Array = Net.players.keys()
 	ids.sort_custom(func(a: int, b: int) -> bool:

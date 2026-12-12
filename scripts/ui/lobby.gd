@@ -7,7 +7,8 @@ const STAGE = preload("res://scripts/ui/operator_stage.gd")
 const ACCENT := Color("e1ed53")
 const INK := Color("101815")
 const MUTED := Color("9aafb8")
-const MAP := "res://maps/testsite07/testsite07.tscn"
+	const MAP := "res://maps/testsite07/testsite07.tscn"
+	const MAP_DISPLAY_NAME := "NEON BASTION"
 var _roster: VBoxContainer
 var _count: Label
 var _identity: Label
@@ -145,7 +146,7 @@ func _ready() -> void:
 	var match_stack := VBoxContainer.new()
 	match_panel.add_child(match_stack)
 	match_stack.add_child(_label("CURRENT ARENA", 13, ACCENT))
-	match_stack.add_child(_label("TESTSITE-07", 32))
+	match_stack.add_child(_label(MAP_DISPLAY_NAME, 32))
 	match_stack.add_child(_label("FREE FOR ALL  /  FIRST TO 30", 16, MUTED))
 	_play = _button("PLAY  >", true)
 	_play.custom_minimum_size.y = 68

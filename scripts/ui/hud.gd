@@ -9,6 +9,7 @@ var player: Player = null
 var wm: WeaponManager = null
 
 var _crosshair: Crosshair
+var _scope_overlay: ScopeOverlay
 var _hp_label: Label
 var _armor_label: Label
 var _hp_bar: ProgressBar
@@ -90,6 +91,8 @@ func _ready() -> void:
 	_crosshair = Crosshair.new()
 	_crosshair.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_crosshair)
+	_scope_overlay = ScopeOverlay.new()
+	add_child(_scope_overlay)
 
 	var bottom_left := VBoxContainer.new()
 	bottom_left.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -461,6 +464,9 @@ func _process(_delta: float) -> void:
 		_phase_label.text = "FREE FOR ALL  /  %d KILLS" % GameState.tdm_target if GameState.mode == GameState.Mode.FFA else ""
 	if player != null and wm != null and player.alive:
 		_crosshair.spread_px = _spread_to_px(wm.current_spread_deg())
+		var scoped := wm.is_ads() and wm.current_data() != null and wm.current_data().has_ads()
+		_crosshair.visible = not scoped
+		_scope_overlay.set_scope(scoped, "x%.1f" % wm.current_data().zoom_for_stage(1) if scoped else "")
 	if _death_overlay.visible and GameState.mode != GameState.Mode.SPIKE:
 		var left := maxf(GameState.TDM_RESPAWN_DELAY - float(Time.get_ticks_msec() - _death_time_ms) / 1000.0, 0.0)
 		_death_sub.text = "Respawning in %.1f" % left

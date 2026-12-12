@@ -211,9 +211,9 @@ func _handle_reload_progress() -> void:
 		var d := current_data()
 		var st: Dictionary = current_state()
 		var need: int = d.mag_size - int(st.mag)
-		var take: int = mini(need, int(st.reserve))
+		var take: int = need
 		st.mag = int(st.mag) + take
-		st.reserve = int(st.reserve) - take
+		st.reserve = maxi(int(st.reserve), d.reserve_ammo)
 		ammo_changed.emit(int(st.mag), int(st.reserve))
 
 
@@ -275,8 +275,7 @@ func _handle_fire(d: WeaponData) -> void:
 		return
 	var st: Dictionary = current_state()
 	if d.mag_size > 0 and int(st.mag) <= 0:
-		if Input.is_action_just_pressed("fire"):
-			Fx.play_sound_2d(player, Sfx.ui_stream("dry"), -8.0)
+		_start_reload()
 		return
 	_fire_one(d, false)
 

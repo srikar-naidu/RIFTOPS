@@ -124,8 +124,14 @@ func _build_bastion_shell() -> void:
 	for x in range(-30, 31, 10):
 		block(Vector3(x, 13.75, 0), Vector3(0.22, 0.08, 62.0), trim_shell, false)
 		for z in range(-28, 29, 14):
-			var panel := block(Vector3(x, 13.68, z), Vector3(2.8, 0.06, 5.2), P.material("b8eff0", 0.0, true), false)
-			panel.get_surface_override_material(0).emission_energy_multiplier = 1.8
+			block(Vector3(x, 13.68, z), Vector3(2.8, 0.06, 5.2), P.material("b8eff0", 0.0, true), false)
+			var light := OmniLight3D.new()
+			light.position = Vector3(x, 12.8, z)
+			light.light_color = Color("8de7e3")
+			light.light_energy = 2.2
+			light.omni_range = 10.0
+			light.shadow_enabled = false
+			add_child(light)
 
 func house(center: Vector3, paint: Material, mirror: bool) -> void:
 	footprints.append(Rect2(Vector2(center.x-5,center.z-6),Vector2(10,12)))

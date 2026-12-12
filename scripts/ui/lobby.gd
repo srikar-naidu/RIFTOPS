@@ -7,8 +7,8 @@ const STAGE = preload("res://scripts/ui/operator_stage.gd")
 const ACCENT := Color("e1ed53")
 const INK := Color("101815")
 const MUTED := Color("9aafb8")
-	const MAP := "res://maps/testsite07/testsite07.tscn"
-	const MAP_DISPLAY_NAME := "NEON BASTION"
+const MAP := "res://maps/testsite07/testsite07.tscn"
+const MAP_DISPLAY_NAME := "NEON BASTION"
 var _roster: VBoxContainer
 var _count: Label
 var _identity: Label

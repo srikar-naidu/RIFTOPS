@@ -74,20 +74,18 @@ func _build_signature_gear() -> void:
 	gear_root = Node3D.new()
 	gear_root.name = "VOLTSignatureGear"
 	add_child(gear_root)
-	_gear_box(Vector3(-0.29, 1.38, 0.0), Vector3(0.18, 0.11, 0.24), Color("f08b32"))
-	_gear_box(Vector3(0.29, 1.36, 0.01), Vector3(0.16, 0.10, 0.22), Color("167f9a"))
 	var core := MeshInstance3D.new()
 	var core_mesh := SphereMesh.new()
-	core_mesh.radius = 0.075
-	core_mesh.height = 0.15
+	core_mesh.radius = 0.045
+	core_mesh.height = 0.09
 	core_mesh.material = _gear_material(Color("48f4df"), true)
 	core.mesh = core_mesh
 	core.position = Vector3(0.0, 1.2, -0.19)
 	gear_root.add_child(core)
 	var ring := MeshInstance3D.new()
 	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = 0.09
-	ring_mesh.outer_radius = 0.115
+	ring_mesh.inner_radius = 0.055
+	ring_mesh.outer_radius = 0.072
 	ring_mesh.material = _gear_material(Color("f5c34a"), true)
 	ring.mesh = ring_mesh
 	ring.position = core.position
